@@ -451,11 +451,15 @@
     margin-bottom:10px;
   }
 
-  /* BGMトグル */
-  .bgm-toggle{
+  /* 音声トグル */
+  .audio-toggles{
     position:absolute;
     top:12px;right:12px;
     z-index:20;
+    display:flex;
+    gap:6px;
+  }
+  .audio-btn{
     font-family:'Fredoka',sans-serif;
     font-weight:600;
     font-size:11px;
@@ -467,17 +471,26 @@
     box-shadow:0 3px 0 var(--brown);
     letter-spacing:1px;
     cursor:pointer;
+    min-width:64px;
   }
-  .bgm-toggle:active{
+  .audio-btn:active{
     transform:translateY(2px);
     box-shadow:0 1px 0 var(--brown);
+  }
+  .audio-btn.off{
+    background:#f0e6d2;
+    color:var(--brown-soft);
+    text-decoration:line-through;
   }
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <div class="lantern"></div>
-  <button id="bgm-toggle" class="bgm-toggle" onclick="toggleBGM()">♪ ON</button>
+  <div class="audio-toggles">
+    <button id="bgm-toggle" class="audio-btn" onclick="toggleBGM()">♪ BGM</button>
+    <button id="se-toggle" class="audio-btn" onclick="toggleSE()">♫ SE</button>
+  </div>
 
   <!-- タイトル画面 -->
   <section class="screen active" id="screen-title">
@@ -605,6 +618,7 @@ for(const k in SE_FILES){
   SE[k]=a;
 }
 let _seUnlocked=false;
+let _seEnabled=true;
 function unlockSE(){
   if(_seUnlocked) return;
   _seUnlocked=true;
@@ -615,6 +629,7 @@ function unlockSE(){
   }
 }
 function playSE(name){
+  if(!_seEnabled) return;
   const src=SE[name];
   if(!src) return;
   try{
@@ -622,6 +637,16 @@ function playSE(name){
     a.volume=src.volume;
     a.play().catch(()=>{});
   }catch(e){}
+}
+function toggleSE(){
+  _seEnabled=!_seEnabled;
+  updateSeBtn();
+  if(_seEnabled) playSE('grab');
+}
+function updateSeBtn(){
+  const b=document.getElementById('se-toggle');
+  if(!b) return;
+  b.classList.toggle('off', !_seEnabled);
 }
 document.addEventListener('click', unlockSE, {capture:true});
 document.addEventListener('touchstart', unlockSE, {capture:true});
@@ -659,7 +684,7 @@ function toggleBGM(){
 function updateBgmBtn(){
   const b=document.getElementById('bgm-toggle');
   if(!b) return;
-  b.textContent = BGM.paused ? '♪ OFF' : '♪ ON';
+  b.classList.toggle('off', BGM.paused);
 }
 
 /* ==============================
@@ -821,6 +846,28 @@ function confirmAccuse(){
   fadeBGM(0.15, 500);
   setTimeout(()=>playSE(isWin?'clear':'miss'), 200);
 }
+
+// dev helper: ?dev=<screen>[&suspect=X][&won=1]
+(function(){
+  const q = new URLSearchParams(location.search);
+  const dev = q.get('dev');
+  if(!dev) return;
+  BGM.muted = true;
+  const st = document.createElement('style');
+  st.textContent = '*{animation:none !important;transition:none !important;}.screen{opacity:1 !important;transform:none !important;}';
+  document.head.appendChild(st);
+  window.addEventListener('load', async () => {
+    await new Promise(r=>setTimeout(r,150));
+    startGame();
+    const sus = q.get('suspect');
+    if(sus) currentSuspect = sus;
+    if(dev === 'intro') return;
+    if(dev === 'investigate'){ goTo('investigate'); return; }
+    if(dev === 'evidence'){ goTo('investigate'); switchTab('evidence'); return; }
+    if(dev === 'accuse'){ goTo('accuse'); if(sus){ accused=sus; renderAccuse(); accused=sus; document.querySelectorAll('#accuse-suspects .suspect-card').forEach(c=>c.classList.toggle('selected',c.dataset.id===sus)); document.getElementById('btn-confirm').disabled=false; } return; }
+    if(dev === 'result'){ accused = sus || (q.get('won')==='1' ? CASE.answer : 'merchant'); confirmAccuse(); return; }
+  });
+})();
 </script>
 </body>
 </html>
