@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>酒場のほんわか怪事件</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff4d6;
+    --cream-light:#fffbee;
+    --peach:#ffe0c2;
+    --mint:#a8e6cf;
+    --mint-deep:#6fcfa6;
+    --coral:#ff8fa3;
+    --coral-deep:#ea6c86;
+    --lavender:#d6c7ff;
+    --lavender-deep:#a68de0;
+    --yellow:#ffd76a;
+    --yellow-deep:#f2b936;
+    --brown:#6b3f1e;
+    --brown-soft:#8b5e3c;
+    --stroke:#3d2414;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:100%;
+    min-height:100vh;
+    font-family:'Kiwi Maru','Fredoka',system-ui,sans-serif;
+    color:var(--brown);
+    background:var(--cream);
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+  }
+  button{font-family:inherit;cursor:pointer;}
+
+  .app{
+    position:relative;
+    max-width:440px;
+    margin:0 auto;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% 15%, rgba(255,215,106,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 85%, rgba(168,230,207,0.5) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 80%, rgba(214,199,255,0.5) 0%, transparent 55%),
+      linear-gradient(180deg, #fffbee 0%, #fff4d6 50%, #ffe9c2 100%);
+    overflow:hidden;
+    padding:14px 14px 130px;
+    box-shadow:0 0 40px rgba(255,179,71,0.25);
+  }
+
+  /* ふわふわの泡/コンフェッティ背景 */
+  .app::before{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background-image:
+      radial-gradient(circle at 8% 20%, rgba(255,143,163,0.35) 0 5px, transparent 6px),
+      radial-gradient(circle at 92% 15%, rgba(168,230,207,0.5) 0 7px, transparent 8px),
+      radial-gradient(circle at 15% 60%, rgba(214,199,255,0.5) 0 6px, transparent 7px),
+      radial-gradient(circle at 88% 55%, rgba(255,215,106,0.55) 0 5px, transparent 6px),
+      radial-gradient(circle at 50% 92%, rgba(255,143,163,0.3) 0 8px, transparent 9px),
+      radial-gradient(circle at 25% 90%, rgba(168,230,207,0.4) 0 5px, transparent 6px);
+  }
+
+  /* 揺れるランタン(ちいさく・黄色) */
+  .lantern{
+    position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    width:30px;height:46px;
+    pointer-events:none;
+    animation:sway 3.2s ease-in-out infinite;
+    z-index:2;
+  }
+  .lantern::before{
+    content:"";position:absolute;left:50%;top:0;
+    width:2px;height:14px;background:var(--brown);transform:translateX(-50%);
+  }
+  .lantern::after{
+    content:"";position:absolute;left:50%;top:12px;transform:translateX(-50%);
+    width:20px;height:24px;
+    background:radial-gradient(circle at 50% 45%, #fff2b8 0%, var(--yellow) 55%, var(--yellow-deep) 100%);
+    border:2px solid var(--brown);
+    border-radius:8px 8px 10px 10px;
+    box-shadow:0 0 18px 6px rgba(255,215,106,0.6), 0 0 36px 10px rgba(255,215,106,0.2);
+  }
+  @keyframes sway{
+    0%,100%{transform:translateX(-50%) rotate(-2deg);}
+    50%{transform:translateX(-50%) rotate(2deg);}
+  }
+
+  /* タイトル */
+  .title-area{
+    position:relative;z-index:2;
+    text-align:center;
+    padding-top:36px;
+  }
+  .title-logo{
+    width:min(86%, 320px);
+    height:auto;
+    display:block;
+    margin:0 auto 6px;
+    filter:drop-shadow(0 6px 0 rgba(107,63,30,0.15));
+    animation:bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-4px);}
+  }
+  .title-deco{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:var(--coral-deep);
+    letter-spacing:3px;
+    margin-top:4px;
+  }
+
+  /* ウィンドウ */
+  .window{
+    position:relative;z-index:2;
+    background:var(--cream-light);
+    color:var(--brown);
+    border:3px solid var(--brown);
+    border-radius:18px;
+    box-shadow:
+      0 5px 0 var(--brown),
+      inset 0 -3px 0 rgba(255,215,106,0.2);
+    padding:16px 16px 14px;
+    margin:18px 4px;
+  }
+  .window.pink{background:#fff0f3;}
+  .window.mint{background:#e8faf2;}
+  .window.lavender{background:#f2edff;}
+
+  .window-title{
+    display:inline-block;
+    font-family:'Kiwi Maru',sans-serif;
+    font-weight:500;
+    font-size:13px;
+    background:var(--coral);
+    color:#fff;
+    padding:4px 12px;
+    border:2px solid var(--brown);
+    border-radius:999px;
+    margin:-26px 0 12px -6px;
+    letter-spacing:1px;
+    box-shadow:0 2px 0 var(--brown);
+  }
+  .window-title.mint{background:var(--mint-deep);}
+  .window-title.lavender{background:var(--lavender-deep);}
+  .window-title.yellow{background:var(--yellow-deep);}
+
+  .narration{
+    font-size:15px;
+    line-height:1.85;
+    letter-spacing:0.3px;
+  }
+  .narration p + p{margin-top:8px;}
+  .narration .accent{
+    color:var(--coral-deep);
+    font-weight:500;
+    background:linear-gradient(transparent 60%, rgba(255,215,106,0.55) 60%);
+    padding:0 2px;
+  }
+
+  /* ボタン */
+  .btn{
+    display:block;
+    width:100%;
+    padding:14px 16px;
+    font-family:'Kiwi Maru',sans-serif;
+    font-weight:500;
+    font-size:17px;
+    background:var(--yellow);
+    color:var(--brown);
+    border:3px solid var(--brown);
+    border-radius:999px;
+    box-shadow:0 5px 0 var(--brown);
+    letter-spacing:2px;
+    transition:transform 0.08s, box-shadow 0.08s;
+  }
+  .btn:active{
+    transform:translateY(3px);
+    box-shadow:0 2px 0 var(--brown);
+  }
+  .btn.primary{background:var(--coral);color:#fff;}
+  .btn.accent{background:var(--mint);color:var(--brown);}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  /* 容疑者カード */
+  .suspects{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:6px;
+  }
+  .suspect-card{
+    background:var(--cream-light);
+    border:3px solid var(--brown);
+    border-radius:16px;
+    box-shadow:0 4px 0 var(--brown);
+    padding:10px 6px 12px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform 0.08s, box-shadow 0.08s;
+    position:relative;
+  }
+  .suspect-card:active{transform:translateY(2px);box-shadow:0 2px 0 var(--brown);}
+  .suspect-card.pink{background:#fff0f3;}
+  .suspect-card.mint{background:#e8faf2;}
+  .suspect-card.lavender{background:#f2edff;}
+  .suspect-card.yellow{background:#fff6d6;}
+
+  .suspect-card.selected{
+    background:var(--yellow);
+    box-shadow:0 4px 0 var(--coral-deep), 0 0 0 4px var(--coral) inset;
+    animation:wobble 0.5s ease;
+  }
+  @keyframes wobble{
+    0%,100%{transform:rotate(0);}
+    25%{transform:rotate(-3deg);}
+    75%{transform:rotate(3deg);}
+  }
+  .suspect-card.selected::after{
+    content:"♥";
+    position:absolute;top:-14px;right:-6px;
+    color:var(--coral-deep);
+    font-size:26px;
+    text-shadow:2px 2px 0 #fff;
+    animation:pulse 0.8s ease infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+  }
+
+  .sprite{
+    width:92px;height:92px;
+    margin:0 auto 4px;
+    display:block;
+    object-fit:contain;
+    filter:drop-shadow(0 3px 0 rgba(107,63,30,0.2));
+  }
+  .suspect-name{
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:1px;
+  }
+  .suspect-job{
+    font-size:11px;
+    color:var(--brown-soft);
+    margin-top:2px;
+  }
+
+  /* 証言 */
+  .testimony-header{
+    display:flex;align-items:center;gap:12px;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:2px dashed var(--coral);
+  }
+  .testimony-header .sprite{
+    width:64px;height:64px;margin:0;
+    filter:drop-shadow(0 2px 0 rgba(107,63,30,0.2));
+  }
+  .testimony-header .name{
+    font-size:18px;font-weight:500;
+  }
+  .testimony-header .job{
+    font-size:12px;color:var(--brown-soft);
+  }
+  .testimony-body{
+    font-size:15px;
+    line-height:1.85;
+    min-height:120px;
+    position:relative;
+    background:#fff;
+    border:2px dashed var(--coral);
+    border-radius:14px;
+    padding:12px 14px;
+  }
+  .testimony-body::before{
+    content:"";
+    position:absolute;top:-8px;left:24px;
+    width:14px;height:14px;
+    background:#fff;
+    border-left:2px dashed var(--coral);
+    border-top:2px dashed var(--coral);
+    transform:rotate(45deg);
+  }
+  .testimony-body .hl{
+    color:var(--coral-deep);
+    font-weight:500;
+    background:linear-gradient(transparent 60%, rgba(255,215,106,0.55) 60%);
+    padding:0 2px;
+  }
+
+  /* 証拠リスト */
+  .evidence-list{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .evidence-list li{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:#fff;
+    border:2px solid var(--brown);
+    border-radius:14px;
+    padding:8px 10px;
+    box-shadow:0 3px 0 var(--brown);
+  }
+  .evidence-list img{
+    width:48px;height:48px;flex-shrink:0;
+    object-fit:contain;
+  }
+  .evidence-list .accent{
+    color:var(--coral-deep);
+    font-weight:500;
+    background:linear-gradient(transparent 60%, rgba(255,215,106,0.55) 60%);
+    padding:0 2px;
+  }
+
+  /* タブ */
+  .tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-top:8px;
+  }
+  .tab{
+    padding:10px 6px;
+    font-family:'Kiwi Maru',sans-serif;
+    font-size:14px;
+    background:#fff;
+    color:var(--brown-soft);
+    border:3px solid var(--brown);
+    border-radius:14px 14px 0 0;
+    box-shadow:0 4px 0 var(--brown);
+    letter-spacing:1px;
+    cursor:pointer;
+  }
+  .tab.active{
+    background:var(--yellow);
+    color:var(--brown);
+    font-weight:500;
+    box-shadow:0 4px 0 var(--coral-deep);
+  }
+
+  /* 容疑者ナビ */
+  .suspect-nav{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:6px;
+    margin-top:12px;
+  }
+  .suspect-nav-btn{
+    padding:8px 2px 6px;
+    background:#fff;
+    color:var(--brown);
+    border:2px solid var(--brown);
+    border-radius:12px;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:500;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--brown);
+    transition:transform 0.08s, box-shadow 0.08s;
+  }
+  .suspect-nav-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brown);}
+  .suspect-nav-btn img{
+    width:42px;height:42px;margin:0 auto 2px;display:block;object-fit:contain;
+  }
+  .suspect-nav-btn.active{
+    background:var(--yellow);
+    box-shadow:0 3px 0 var(--coral-deep);
+  }
+
+  /* 結果 */
+  .result-area{
+    text-align:center;
+    padding:14px 0 6px;
+  }
+  .result-image{
+    width:100%;
+    max-width:400px;
+    border:3px solid var(--brown);
+    border-radius:20px;
+    box-shadow:0 6px 0 var(--brown);
+    margin:0 auto 10px;
+    display:block;
+  }
+  .result-title{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    font-size:26px;
+    line-height:1.15;
+    letter-spacing:1px;
+    margin:8px 0 6px;
+    text-shadow:3px 3px 0 rgba(107,63,30,0.15);
+  }
+  .result-title.win{color:var(--coral-deep);}
+  .result-title.lose{color:var(--lavender-deep);}
+  .result-sub{
+    font-size:13px;
+    color:var(--brown-soft);
+    margin-bottom:6px;
+  }
+
+  /* 画面切替 */
+  .screen{display:none;animation:fadein 0.35s ease;}
+  .screen.active{display:block;}
+  @keyframes fadein{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* 下部固定バー */
+  .bottom-bar{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:0;
+    width:100%;
+    max-width:440px;
+    padding:14px 14px 20px;
+    background:linear-gradient(180deg, transparent 0%, rgba(255,244,214,0.95) 40%);
+    z-index:10;
+  }
+  .hint{
+    font-size:12px;
+    color:var(--brown-soft);
+    text-align:center;
+    margin-top:8px;
+    letter-spacing:1px;
+  }
+
+  /* 酒場背景ウィンドウ */
+  .bg-frame{
+    width:100%;
+    border-radius:14px;
+    border:3px solid var(--brown);
+    box-shadow:0 4px 0 var(--brown);
+    display:block;
+    margin-bottom:10px;
+  }
+
+  /* BGMトグル */
+  .bgm-toggle{
+    position:absolute;
+    top:12px;right:12px;
+    z-index:20;
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:11px;
+    padding:6px 10px;
+    background:var(--cream-light);
+    color:var(--brown);
+    border:2px solid var(--brown);
+    border-radius:999px;
+    box-shadow:0 3px 0 var(--brown);
+    letter-spacing:1px;
+    cursor:pointer;
+  }
+  .bgm-toggle:active{
+    transform:translateY(2px);
+    box-shadow:0 1px 0 var(--brown);
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="lantern"></div>
+  <button id="bgm-toggle" class="bgm-toggle" onclick="toggleBGM()">♪ ON</button>
+
+  <!-- タイトル画面 -->
+  <section class="screen active" id="screen-title">
+    <div class="title-area">
+      <img src="assets/title_logo.png" alt="酒場のほんわか怪事件" class="title-logo">
+      <div class="title-deco">THE TAVERN MYSTERY</div>
+    </div>
+
+    <div class="window pink">
+      <div class="window-title">ものがたり</div>
+      <div class="narration">
+        <p>ようこそ、森のはしっこのちいさな酒場「三日月亭」へ。</p>
+        <p>今宵、おきゃくさんの<span class="accent">大切なペンダント</span>が、ちょこんと消えちゃいました。</p>
+        <p>のこったお客は——この<span class="accent">4ひき</span>のもふもふさん。</p>
+        <p>酒場の主人さん、しょうことお話から、犯人さんを見つけてあげて。</p>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="btn primary" onclick="startGame()">▶ 事件にちょうせんする</button>
+    </div>
+  </section>
+
+  <!-- 事件説明画面 -->
+  <section class="screen" id="screen-intro">
+    <div class="window mint">
+      <div class="window-title mint">じけん発生!</div>
+      <img src="assets/bg_tavern.png" alt="酒場のようす" class="bg-frame">
+      <div class="narration" id="intro-text"></div>
+    </div>
+
+    <div class="window lavender">
+      <div class="window-title lavender">容疑者のみんな</div>
+      <div class="suspects" id="intro-suspects"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="btn accent" onclick="goTo('investigate')">▶ おしらべはじめる</button>
+    </div>
+  </section>
+
+  <!-- 捜査画面 -->
+  <section class="screen" id="screen-investigate">
+    <div class="tabs">
+      <button class="tab active" id="tab-testimony" onclick="switchTab('testimony')">お話をきく</button>
+      <button class="tab" id="tab-evidence" onclick="switchTab('evidence')">げんば証拠</button>
+    </div>
+
+    <div id="panel-testimony">
+      <div class="window">
+        <div class="window-title">だれのお話?</div>
+        <div class="suspect-nav" id="suspect-nav"></div>
+      </div>
+      <div class="window pink">
+        <div class="window-title">しょうげん</div>
+        <div class="testimony-header" id="testimony-header"></div>
+        <div class="testimony-body" id="testimony-body"></div>
+      </div>
+    </div>
+
+    <div id="panel-evidence" style="display:none;">
+      <div class="window mint">
+        <div class="window-title mint">げんば証拠</div>
+        <ul class="evidence-list" id="evidence-list"></ul>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="btn primary" onclick="goTo('accuse')">▶ 犯人さんを指さす</button>
+      <div class="hint">※お話と証拠を、よーく見くらべてね</div>
+    </div>
+  </section>
+
+  <!-- 指摘画面 -->
+  <section class="screen" id="screen-accuse">
+    <div class="window lavender">
+      <div class="window-title lavender">告発のとき!</div>
+      <div class="narration">
+        <p>さあ、犯人さんはだ〜れだ?</p>
+        <p style="font-size:12px;color:var(--brown-soft);margin-top:6px;">※一度きりのえらび。よーく考えて!</p>
+      </div>
+    </div>
+    <div class="window">
+      <div class="suspects" id="accuse-suspects"></div>
+    </div>
+    <div class="bottom-bar">
+      <button class="btn primary" id="btn-confirm" onclick="confirmAccuse()" disabled>▶ この子が犯人!</button>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section class="screen" id="screen-result">
+    <div class="result-area">
+      <img id="result-image" class="result-image" src="" alt="">
+      <div class="result-title" id="result-title"></div>
+      <div class="result-sub" id="result-sub"></div>
+    </div>
+    <div class="window">
+      <div class="window-title yellow">しんそう</div>
+      <div class="narration" id="result-explain"></div>
+    </div>
+    <div class="bottom-bar">
+      <button class="btn accent" onclick="playSE('reset');setTimeout(()=>location.reload(),150);">▶ もういちど</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ==============================
+   効果音 (SE)
+============================== */
+const SE_FILES = {
+  grab:   'se/se_grab.mp3',
+  place:  'se/se_place.mp3',
+  return: 'se/se_return.mp3',
+  reset:  'se/se_reset.mp3',
+  clear:  'se/se_clear.mp3',
+  miss:   'se/se_miss.mp3',
+};
+const SE = {};
+for(const k in SE_FILES){
+  const a=new Audio(SE_FILES[k]);
+  a.preload='auto';
+  a.volume=0.7;
+  SE[k]=a;
+}
+let _seUnlocked=false;
+function unlockSE(){
+  if(_seUnlocked) return;
+  _seUnlocked=true;
+  for(const k in SE){
+    const a=SE[k];
+    a.muted=true;
+    a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false;}).catch(()=>{a.muted=false;});
+  }
+}
+function playSE(name){
+  const src=SE[name];
+  if(!src) return;
+  try{
+    const a=src.cloneNode(true);
+    a.volume=src.volume;
+    a.play().catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener('click', unlockSE, {capture:true});
+document.addEventListener('touchstart', unlockSE, {capture:true});
+
+/* ==============================
+   BGM
+============================== */
+const BGM = new Audio('bgm/bgm_tavern_pop.mp3');
+BGM.loop = true;
+BGM.volume = 0.4;
+BGM.preload = 'auto';
+let _bgmStarted = false;
+function startBGM(){
+  if(_bgmStarted) return;
+  BGM.play().then(()=>{_bgmStarted=true;updateBgmBtn();}).catch(()=>{});
+}
+function fadeBGM(target, ms=600){
+  const start=BGM.volume, delta=target-start, t0=performance.now();
+  function step(now){
+    const p=Math.min(1,(now-t0)/ms);
+    BGM.volume=start+delta*p;
+    if(p<1) requestAnimationFrame(step);
+    else if(target===0){ BGM.pause(); }
+  }
+  requestAnimationFrame(step);
+}
+document.addEventListener('click', startBGM, {capture:true, once:true});
+document.addEventListener('touchstart', startBGM, {capture:true, once:true});
+
+function toggleBGM(){
+  if(BGM.paused){ BGM.volume=0.4; BGM.play().catch(()=>{}); _bgmStarted=true; }
+  else { BGM.pause(); }
+  updateBgmBtn();
+}
+function updateBgmBtn(){
+  const b=document.getElementById('bgm-toggle');
+  if(!b) return;
+  b.textContent = BGM.paused ? '♪ OFF' : '♪ ON';
+}
+
+/* ==============================
+   キャラと事件データ
+============================== */
+const SUSPECTS = [
+  {id:'merchant', name:'ガルド',     job:'クマの商人',     img:'assets/char_merchant.png', color:'yellow'},
+  {id:'bard',     name:'ルーシャン', job:'ウサギの詩人',   img:'assets/char_bard.png',     color:'lavender'},
+  {id:'guard',    name:'ベルク',     job:'キツネの衛兵',   img:'assets/char_guard.png',    color:'mint'},
+  {id:'mage',     name:'エルミナ',   job:'ネコの魔法使い', img:'assets/char_mage.png',     color:'pink'},
+];
+
+const CASE = {
+  intro:`
+    <p>今宵、酒場「三日月亭」でちいさな事件——。</p>
+    <p>旅の踊り子ミレイユちゃんの宝物、<span class="accent">魔石のペンダント</span>が、カウンターわきの棚からスッと消えちゃった。</p>
+    <p>ちょうど<span class="accent">21時の鐘</span>が鳴ったとき、一瞬だけお店が真っ暗になって……そのすきに、だよ。</p>
+    <p>そのとき店内にいたお客は、この4ひきだけ。</p>
+  `,
+  testimonies:{
+    merchant:`「わしゃあ、21時の鐘のちょっと前に、おてあらいに立っとったのよ。戻ったのは鐘がやんで、たっぷり3分は経ったころかなあ。<br><br>席に戻るとき、<span class="hl">ウサギさんが階段のほうから降りてきた</span>のを見たよ。ちょっとあわてた様子でねえ。」`,
+    bard:`「わたし、鐘が鳴ったとき、<span class="hl">カウンターでお酒をのんでた</span>の。真っ暗になっちゃって、ちょっとドキドキしたわ。でも、ずーっとそこに座ってたもの。<br><br>そうそう——キツネの衛兵さんが、鐘のすぐあとに<span class="hl">裏口から入ってきた</span>のを見たわよ。」`,
+    guard:`「おれは21時の鐘のあいだ、<span class="hl">表の扉の前で見はりに立ってた</span>ぜ。だーれも出入りしちゃいねぇ。<br><br>鐘がやんで、すぐ中に戻った。そしたらネコ殿が棚のほうを、ぼ〜っと見ていたなあ。」`,
+    mage:`「わたくしは鐘が鳴るまえから、<span class="hl">2階のお部屋にいました</span>のよ。おりてきたのは鐘がやんでから。<br><br>階段をおりてきたとき、カウンターに<span class="hl">ウサギさんが座っていた</span>のを見ましたわ。ほかの方の姿は、見てませんの。」`,
+  },
+  evidence:[
+    {icon:'assets/icon_pendant.png', text:'棚のペンダントが消えたのは、<span class="accent">21時の鐘が鳴っているあいだ</span>(お店が暗くなった約1分のできごと)。'},
+    {icon:'assets/icon_door.png',    text:'<span class="accent">裏口は鐘の数時間まえから内がわからカギ</span>がかかっていて、鐘のあいだもカギは開いてなかったよ。'},
+    {icon:'assets/icon_stairs.png',  text:'<span class="accent">階段のふみ板は古くて</span>、上り下りするとかならずギシッと大きな音が。でも主人さんは鐘のあいだ、<span class="accent">その音を一度も聞かなかった</span>の。'},
+    {icon:'assets/icon_tankard.png', text:'カウンターの<span class="accent">ウサギさんの席の酒杯は、ほとんど手をつけられず</span>、たぷたぷのまま残っていた。'},
+  ],
+  answer:'bard',
+  explain:`
+    <p>犯人さんは——<span class="accent" style="font-size:20px;">ウサギの詩人 ルーシャン</span>。</p>
+    <p><b>♥ キツネ衛兵さんのお話</b><br>鐘のあいだ、表の扉の前に立っていた。つまり<span class="accent">表からは誰も出入りできてない</span>。</p>
+    <p><b>♥ 現場の証拠</b><br>裏口のカギは内からずっとかけられていたまま。だから<span class="accent">鐘のあいだ、お店に入ってこられた人はいない</span>の。「衛兵さんが裏口から入ってきた」というウサギさんのお話は、<span class="accent">つじつまが合わない</span>ね。</p>
+    <p><b>♥ 階段の音</b><br>階段はふめば必ずギシッと鳴る。でも主人さんは鐘のあいだ一度も音を聞いていない。つまり<span class="accent">鐘のあいだ、階段を使った子はいない</span>。ネコの魔法使いさんが「鐘のあとに2階から降りた」のは本当(降りたときにギシッと鳴っていたはず)。</p>
+    <p><b>♥ けっていだ</b><br>ウサギさんの酒杯はほとんど減っていなかった——<span class="accent">暗闇の1分間、席を立って棚にそっと手を伸ばすには十分な時間があった</span>の。そして明かりがつくすぐ前にスッと席に戻ったってわけ。</p>
+    <p>衛兵さんのいた場所についてウソをついて、自分のアリバイを作ろうとしちゃったのが、けってい打だったね。</p>
+  `,
+};
+
+/* ==============================
+   状態
+============================== */
+let currentTab='testimony';
+let currentSuspect='merchant';
+let accused=null;
+
+/* ==============================
+   画面遷移
+============================== */
+function goTo(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='investigate'){ playSE('place'); renderInvestigate(); }
+  else if(name==='accuse'){ playSE('place'); renderAccuse(); }
+  else if(name==='intro'){ playSE('place'); }
+}
+
+function startGame(){
+  document.getElementById('intro-text').innerHTML=CASE.intro;
+  const sw=document.getElementById('intro-suspects');
+  sw.innerHTML=SUSPECTS.map(s=>`
+    <div class="suspect-card ${s.color}" style="cursor:default;">
+      <img src="${s.img}" alt="${s.name}" class="sprite">
+      <div class="suspect-name">${s.name}</div>
+      <div class="suspect-job">${s.job}</div>
+    </div>
+  `).join('');
+  goTo('intro');
+}
+
+/* ==============================
+   捜査画面
+============================== */
+function renderInvestigate(){
+  const nav=document.getElementById('suspect-nav');
+  nav.innerHTML=SUSPECTS.map(s=>`
+    <button class="suspect-nav-btn${s.id===currentSuspect?' active':''}" onclick="selectSuspect('${s.id}')">
+      <img src="${s.img}" alt="${s.name}">
+      ${s.name}
+    </button>
+  `).join('');
+
+  const ev=document.getElementById('evidence-list');
+  ev.innerHTML=CASE.evidence.map(e=>`
+    <li><img src="${e.icon}" alt=""><span>${e.text}</span></li>
+  `).join('');
+
+  renderTestimony();
+}
+
+function selectSuspect(id){
+  if(currentSuspect!==id) playSE('grab');
+  currentSuspect=id;
+  renderInvestigate();
+}
+
+function renderTestimony(){
+  const s=SUSPECTS.find(x=>x.id===currentSuspect);
+  document.getElementById('testimony-header').innerHTML=`
+    <img src="${s.img}" alt="${s.name}" class="sprite">
+    <div>
+      <div class="name">${s.name}</div>
+      <div class="job">${s.job}</div>
+    </div>
+  `;
+  document.getElementById('testimony-body').innerHTML=CASE.testimonies[currentSuspect];
+}
+
+function switchTab(tab){
+  if(currentTab!==tab) playSE('grab');
+  currentTab=tab;
+  document.getElementById('tab-testimony').classList.toggle('active',tab==='testimony');
+  document.getElementById('tab-evidence').classList.toggle('active',tab==='evidence');
+  document.getElementById('panel-testimony').style.display=tab==='testimony'?'':'none';
+  document.getElementById('panel-evidence').style.display=tab==='evidence'?'':'none';
+}
+
+/* ==============================
+   告発
+============================== */
+function renderAccuse(){
+  accused=null;
+  const btn=document.getElementById('btn-confirm');
+  btn.disabled=true;
+  const sw=document.getElementById('accuse-suspects');
+  sw.innerHTML=SUSPECTS.map(s=>`
+    <div class="suspect-card ${s.color}" data-id="${s.id}" onclick="pickSuspect('${s.id}')">
+      <img src="${s.img}" alt="${s.name}" class="sprite">
+      <div class="suspect-name">${s.name}</div>
+      <div class="suspect-job">${s.job}</div>
+    </div>
+  `).join('');
+}
+
+function pickSuspect(id){
+  if(accused!==id) playSE('grab');
+  accused=id;
+  document.querySelectorAll('#accuse-suspects .suspect-card').forEach(c=>{
+    c.classList.toggle('selected',c.dataset.id===id);
+  });
+  document.getElementById('btn-confirm').disabled=false;
+}
+
+function confirmAccuse(){
+  const isWin=(accused===CASE.answer);
+  const title=document.getElementById('result-title');
+  title.className='result-title '+(isWin?'win':'lose');
+  title.innerHTML=isWin?'CASE CLOSED!':'CASE FAILED…';
+  document.getElementById('result-sub').textContent=isWin?'みごと、犯人さんを見つけたね!':'うーん、おしかった…!';
+  document.getElementById('result-image').src=isWin?'assets/result_win.png':'assets/result_lose.png';
+  document.getElementById('result-explain').innerHTML=CASE.explain;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-result').classList.add('active');
+  window.scrollTo(0,0);
+  fadeBGM(0.15, 500);
+  setTimeout(()=>playSE(isWin?'clear':'miss'), 200);
+}
+</script>
+</body>
+</html>

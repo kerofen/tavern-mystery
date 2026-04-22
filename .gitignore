@@ -1,0 +1,8 @@
+.env
+.env.*
+.DS_Store
+*.log
+node_modules/
+assets/raw/
+gen_bgm.py
+slice.py
